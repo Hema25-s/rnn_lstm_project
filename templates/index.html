@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Poetry Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f0fa;
+            padding: 40px 15px;
+            color: #29233b;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #0001;
+        }
+
+        textarea, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            box-sizing: border-box;
+            border-radius: 8px;
+        }
+
+        textarea, select {
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #7054c7;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .poem {
+            background: #f3f0fa;
+            padding: 20px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>AI Poetry Generator</h1>
+    <p>Generate poetry using RNN and LSTM models.</p>
+
+    <form method="POST">
+
+        <label>Enter your starting words:</label>
+
+        <textarea
+            name="seed_text"
+            rows="4"
+            placeholder="Enter your poetry starting words..."
+            required
+        >{{ seed_text }}</textarea>
+
+        <label>Select Model:</label>
+
+        <select name="model">
+            <option value="RNN"
+                {% if selected_model == "RNN" %}selected{% endif %}>
+                RNN
+            </option>
+
+            <option value="LSTM"
+                {% if selected_model == "LSTM" %}selected{% endif %}>
+                LSTM
+            </option>
+        </select>
+
+        <button type="submit">Generate Poem</button>
+
+    </form>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if generated_poem %}
+        <h2>Generated Poem</h2>
+        <div class="poem">{{ generated_poem }}</div>
+    {% endif %}
+
+    <hr>
+
+    <h3>Model Performance</h3>
+
+    <p>RNN Testing Accuracy: {{ rnn_accuracy }}%</p>
+    <p>LSTM Testing Accuracy: {{ lstm_accuracy }}%</p>
+
+    <p>RNN Training Accuracy: {{ rnn_train_accuracy }}%</p>
+    <p>LSTM Training Accuracy: {{ lstm_train_accuracy }}%</p>
+
+</div>
+
+</body>
+</html>
