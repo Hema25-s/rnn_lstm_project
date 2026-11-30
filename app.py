@@ -1,4 +1,3 @@
-
 import numpy as np
 import pickle
 import os
@@ -13,7 +12,18 @@ from tensorflow.keras.preprocessing.sequence import pad_sequences
 # 1. FLASK APPLICATION
 # ==========================================
 
-app = Flask(__name__, template_folder='.')
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+app = Flask(
+    __name__,
+    template_folder=os.path.join(BASE_DIR, "templates")
+)
+# # ==========================================
+# # 1. FLASK APPLICATION
+# # ==========================================
+
+# # app = Flask(__name__, template_folder='.')
+# app = Flask(__name__)
 
 @app.route("/health")
 def health():
