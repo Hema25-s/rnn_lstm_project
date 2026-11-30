@@ -15,6 +15,12 @@ from tensorflow.keras.preprocessing.sequence import pad_sequences
 
 app = Flask(__name__)
 
+@app.route("/health")
+def health():
+    return {
+        "status": "success",
+        "message": "AI Poetry Generator is running"
+    }
 # ==========================================
 # 2. LOAD TRAINED MODELS
 # ==========================================
