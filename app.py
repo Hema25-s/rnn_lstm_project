@@ -13,7 +13,7 @@ from tensorflow.keras.preprocessing.sequence import pad_sequences
 # 1. FLASK APPLICATION
 # ==========================================
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder='.')
 
 @app.route("/health")
 def health():
