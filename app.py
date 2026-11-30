@@ -15,26 +15,36 @@ from tensorflow.keras.preprocessing.sequence import pad_sequences
 
 app = Flask(__name__)
 
-
 # ==========================================
 # 2. LOAD TRAINED MODELS
 # ==========================================
 
 print("Loading AI Poetry Models...")
 
-rnn_model = load_model("models/rnn.keras")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-lstm_model = load_model("models/lstm.keras")
+MODEL_DIR = os.path.join(BASE_DIR, "models")
 
+rnn_model = load_model(
+    os.path.join(MODEL_DIR, "rnn.keras"),
+    compile=False
+)
+
+lstm_model = load_model(
+    os.path.join(MODEL_DIR, "lstm.keras"),
+    compile=False
+)
 
 # ==========================================
 # 3. LOAD TOKENIZER AND MODEL DETAILS
 # ==========================================
 
-with open("models/data.pkl", "rb") as file:
+with open(
+    os.path.join(MODEL_DIR, "data.pkl"),
+    "rb"
+) as file:
 
     data = pickle.load(file)
-
 
 tokenizer = data["tokenizer"]
 
@@ -43,7 +53,6 @@ MAX_LENGTH = data["max_length"]
 END_TOKEN = data["end_token"].lower()
 
 END_TOKEN_ID = tokenizer.word_index.get(END_TOKEN)
-
 
 # ==========================================
 # 4. MODEL ACCURACY
@@ -61,7 +70,6 @@ lstm_train_accuracy = round(
     data["lstm_train_accuracy"], 2
 )
 
-
 print("Models Loaded Successfully!")
 
 
@@ -73,8 +81,6 @@ def generate_poem(seed_text, model):
 
     try:
 
-        # Convert starting sentence into tokens
-
         seed_tokens = tokenizer.texts_to_sequences(
             [seed_text]
         )[0]
@@ -85,13 +91,9 @@ def generate_poem(seed_text, model):
 
         generated_words = []
 
-        # Maximum number of additional words
-
         MAX_NEW_WORDS = 25
 
         for _ in range(MAX_NEW_WORDS):
-
-            # Prepare input sequence
 
             input_sequence = seed_tokens + generated_words
 
@@ -104,18 +106,12 @@ def generate_poem(seed_text, model):
                 truncating="pre"
             )
 
-            # Predict next word
-
             predictions = model.predict(
                 padded_sequence,
                 verbose=0
             )[0]
 
-            # Prevent selecting padding token
-
             predictions[0] = 0
-
-            # Find most probable words
 
             top_k = 5
 
@@ -125,15 +121,10 @@ def generate_poem(seed_text, model):
 
             top_probs = predictions[top_indices]
 
-            # Avoid invalid probabilities
-
             top_probs = np.maximum(top_probs, 0)
 
             if top_probs.sum() == 0:
-
                 break
-
-            # Apply temperature
 
             temperature = 0.8
 
@@ -147,41 +138,27 @@ def generate_poem(seed_text, model):
 
             top_probs = top_probs / top_probs.sum()
 
-            # Select next word
-
             predicted_index = np.random.choice(
                 top_indices,
                 p=top_probs
             )
 
-            # Stop when END TOKEN is predicted
-
             if predicted_index == END_TOKEN_ID:
-
                 break
-
-            # Convert token into word
 
             predicted_word = tokenizer.index_word.get(
                 predicted_index
             )
 
             if predicted_word is None:
-
                 break
 
-            generated_words.append(
-                predicted_index
-            )
-
-        # Convert generated tokens into words
+            generated_words.append(predicted_index)
 
         output_words = [
             tokenizer.index_word.get(word, "")
             for word in generated_words
         ]
-
-        # Combine starting sentence and generated words
 
         generated_text = seed_text.strip()
 
@@ -230,36 +207,22 @@ def home():
 
             error = "Please enter a starting sentence."
 
+        elif selected_model not in ["RNN", "LSTM"]:
+
+            error = "Invalid model selection."
+
         else:
 
-            # Select AI model
+            model = (
+                rnn_model
+                if selected_model == "RNN"
+                else lstm_model
+            )
 
-            if selected_model == "RNN":
-
-                model = rnn_model
-
-            elif selected_model == "LSTM":
-
-                model = lstm_model
-
-            else:
-
-                error = "Invalid model selection."
-
-                model = None
-
-            # Generate poem
-
-            if model is not None and error is None:
-
-                generated_poem = generate_poem(
-                    seed_text,
-                    model
-                )
-
-    # ======================================
-    # 7. DISPLAY RESULTS
-    # ======================================
+            generated_poem = generate_poem(
+                seed_text,
+                model
+            )
 
     return render_template(
 
@@ -285,11 +248,15 @@ def home():
 
 
 # ==========================================
-# 8. RUN FLASK APPLICATION
+# 7. RUN APPLICATION
 # ==========================================
 
 if __name__ == "__main__":
 
+    port = int(os.environ.get("PORT", 5000))
+
     app.run(
-        debug=True
+        host="0.0.0.0",
+        port=port,
+        debug=False
     )
